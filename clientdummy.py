@@ -1,0 +1,79 @@
+import argparse
+from lib.connection import Connection
+from lib.segment import Segment, synFlag, ackFLag, finFlag
+from lib.messageInfo import MessageInfo
+
+import socket
+
+class ClientDummy:
+    def __init__(self, host, port, sp, path):
+        self.host = host
+        self.port = port
+        self.serverPort = sp
+        self.connection = Connection(self.host, self.port)
+        self.path = path
+
+    def three_way_handshake(self):
+        segs = Segment()
+        msg = MessageInfo('127.0.0.1', 12345, segs)
+        print("Sending SYN")
+        segs.set_flag([True,False,False])
+        self.connection.set_timeout(99)
+        self.connection.send(msg)
+
+        print("Waiting for SYN-ACK")
+        while True :
+            msg = self.connection.listen()
+            if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
+                print("Received SYN-ACK")
+                break
+            
+        print("Sending ACK")
+        msg.segment.set_flag([False,True,False])
+        self.connection.send(msg)
+    
+    def receive(self):
+        data = b''
+        rn = 0
+        while True:
+            msg = self.connection.listen()
+            if(msg.segment.valid_checksum()):
+                if(msg.segment.get_flag().getFlag() == finFlag):
+                    print("Received FIN")
+                    break
+                rn += 1
+                data += msg.segment.get_payload()
+                stemp = Segment()
+                stemp.set_ack_number(rn)
+                stemp.set_flag([False, True, False])
+                reply = MessageInfo(msg.ip, msg.port, stemp)
+                self.connection.send(reply)
+                
+            else:
+                print("Invalid Checksum")
+
+
+        with open(r'inifile.md', 'wb') as w:
+            w.write(data)
+
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument("port", help="Client port", type=int)
+    parser.add_argument("server_port", help="Server port", type=int)
+    parser.add_argument("path", help="Output file path")
+    args = parser.parse_args()
+    main = ClientDummy('127.0.0.1', args.port, args.server_port, args.path)
+    main.three_way_handshake()
+    main.receive()
+
+
+# server_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+# client_host = '127.0.0.1'
+# client_port = 42069
+# server_socket.bind((client_host, client_port))
+
+# while True :
+#     data, client_address = server_socket.recvfrom(1024)  # Buffer size is 1024 bytes
+#     print(f"Received message from {client_address}: {data.decode()}")
