@@ -2,6 +2,7 @@ import argparse
 from lib.connection import Connection
 from lib.segment import Segment, synFlag, ackFLag, finFlag
 from lib.messageInfo import MessageInfo
+from lib.parse import parse, join
 
 import socket
 
@@ -34,15 +35,17 @@ class ClientDummy:
     
     def receive(self):
         data = b''
+        arr= []
         rn = 0
         while True:
             msg = self.connection.listen()
             if(msg.segment.valid_checksum()):
                 if(msg.segment.get_flag().getFlag() == finFlag):
+                    final=join(arr)
                     print("Received FIN")
                     break
                 rn += 1
-                data += msg.segment.get_payload()
+                arr.append(msg.segment.get_payload())
                 stemp = Segment()
                 stemp.set_ack_number(rn)
                 stemp.set_flag([False, True, False])
@@ -53,8 +56,8 @@ class ClientDummy:
                 print("Invalid Checksum")
 
 
-        with open(r'inifile.md', 'wb') as w:
-            w.write(data)
+        with open(self.path, "wb") as f:
+            f.write(final)
 
 
 

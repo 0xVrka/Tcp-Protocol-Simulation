@@ -33,7 +33,6 @@ class ServerDummy:
         self.connection = Connection(self.host, self.port)
         self.connection.set_timeout(99)
         self.file = open(self.path, "rb").read()
-        self.bytes = parse(self.file)
 
     def run(self):
         while True:
@@ -59,15 +58,16 @@ class ServerDummy:
                 print("Received ACK")
                 break
     
-    def file (self,host:str,port:int):
+    def send_file (self,host:str,port:int):
         print("Sending file")
         n = 4
         sn = 0
         sb = 0
         sm = n - 1
 
-        count = len(self.bytes)
         timeout = False
+        array_of_data=parse(self.file)
+        count = len(array_of_data)
 
         while True:
 
@@ -81,7 +81,8 @@ class ServerDummy:
 
             while (sb<=sn<=sm and sn<count) or timeout:
                 print(f"Sending segment {sn}")
-                msg = MessageInfo(addr[0],addr[1],self.bytes[sn])
+                msg = MessageInfo(host,port,Segment())
+                msg.segment.set_payload(array_of_data[sn])
                 msg.segment.set_seq_number(sn)
                 self.connection.send(msg)
                 sn+=1
@@ -112,4 +113,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     serv = ServerDummy('127.0.0.1',args.port, args.path)
     serv.three_way_handshake()
-    serv.file('127.0.0.1',54321)
+    serv.send_file('127.0.0.1',54321)
