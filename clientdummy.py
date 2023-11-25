@@ -14,24 +14,49 @@ class ClientDummy:
         self.connection = Connection(self.host, self.port)
         self.path = path
 
-    def three_way_handshake(self):
-        segs = Segment()
-        msg = MessageInfo('127.0.0.1', 12345, segs)
-        print("Sending SYN")
-        segs.set_flag([True,False,False])
-        self.connection.set_timeout(99)
+    def send_request(self):
+        msg = MessageInfo(self.host, self.serverPort, Segment())
         self.connection.send(msg)
+        print("Sending Request")
 
-        print("Waiting for SYN-ACK")
+    def three_way_handshake(self):
         while True :
             msg = self.connection.listen()
-            if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
-                print("Received SYN-ACK")
+            if msg.segment.get_flag().getFlag() == synFlag:
+                print("Received SYN")
                 break
-            
-        print("Sending ACK")
-        msg.segment.set_flag([False,True,False])
+        
+        print("Sending SYN-ACK")
+        msg.segment.set_flag([True,True,False])
         self.connection.send(msg)
+
+        while True :
+            msg = self.connection.listen()
+            if msg.segment.get_flag().getFlag() == ackFLag:
+                print("Received ACK")
+                break
+
+
+    # def three_way_handshake(self):
+    #     segs = Segment()
+    #     msg = MessageInfo('127.0.0.1', 12345, segs)
+    #     print("Sending SYN")
+    #     segs.set_flag([True,False,False])
+    #     self.connection.set_timeout(99)
+    #     self.connection.send(msg)
+
+    #     print("Waiting for SYN-ACK")
+    #     while True :
+    #         msg = self.connection.listen()
+    #         if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
+    #             print("Received SYN-ACK")
+    #             break
+            
+    #     print("Sending ACK")
+    #     msg.segment.set_flag([False,True,False])
+    #     self.connection.send(msg)
+
+    # def three_way_handshake2(self):
     
     def receive(self):
         data = b''
@@ -68,6 +93,7 @@ if __name__ == '__main__':
     parser.add_argument("path", help="Output file path")
     args = parser.parse_args()
     main = ClientDummy('127.0.0.1', args.port, args.server_port, args.path)
+    main.send_request()
     main.three_way_handshake()
     main.receive()
 

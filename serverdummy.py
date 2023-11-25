@@ -39,24 +39,57 @@ class ServerDummy:
             message = input("Enter message: ")
             self.connection.send(message)
             print(self.connection.receive())
+    
+    def list_request(self):
+        queue = []
+        print("listening request")
+        while True:
+            msg = self.connection.listen()
+            print("received request from : ", f"{msg.ip} : {msg.port}")
+            # print(msg.segment.get_bytes())
+            # print(msg.tuple())
+            queue.append(msg.tuple())
+            print("listen more ? (y/n)")
+            if input() == 'n':
+                return queue
+            print("listening request")
 
-    def three_way_handshake(self):
-        while True :
-            msg = self.connection.listen()
-            if msg.segment.get_flag().getFlag() == synFlag:
-                print("Received SYN")
-                break
-        
-        
-        print("Sending SYN-ACK")
-        msg.segment.set_flag([True,True,False])
+    def three_way_handshake(self,tuple) :
+        segs = Segment()
+        msg = MessageInfo(tuple[0],tuple[1],segs)
+        print("Sending SYN")
+        segs.set_flag([True,False,False])
         self.connection.send(msg)
-        
+
+        print("Waiting for SYN-ACK")
         while True :
             msg = self.connection.listen()
-            if msg.segment.get_flag().getFlag() == ackFLag:
-                print("Received ACK")
+            if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
+                print("Received SYN-ACK")
                 break
+
+        print("Sending ACK")
+        msg.segment.set_flag([False,True,False])
+        self.connection.send(msg)
+
+
+    # def three_way_handshake(self):
+    #     while True :
+    #         msg = self.connection.listen()
+    #         if msg.segment.get_flag().getFlag() == synFlag:
+    #             print("Received SYN")
+    #             break
+        
+        
+    #     print("Sending SYN-ACK")
+    #     msg.segment.set_flag([True,True,False])
+    #     self.connection.send(msg)
+        
+    #     while True :
+    #         msg = self.connection.listen()
+    #         if msg.segment.get_flag().getFlag() == ackFLag:
+    #             print("Received ACK")
+    #             break
     
     def send_file (self,host:str,port:int):
         print("Sending file")
@@ -112,5 +145,22 @@ if __name__ == '__main__':
     parser.add_argument("path", help="File path")
     args = parser.parse_args()
     serv = ServerDummy('127.0.0.1',args.port, args.path)
-    serv.three_way_handshake()
-    serv.send_file('127.0.0.1',54321)
+    queue = serv.list_request()
+
+    print(queue)
+    while True :
+        tuple = queue.pop(0)
+        # print(tuple)
+        print("handshake to", tuple)
+        serv.three_way_handshake(tuple)
+        print("Sending file to", tuple)
+        serv.send_file(tuple[0],tuple[1])
+
+        if(queue == []):
+            print("finish")
+            break
+        print("Next send file")
+        
+    # print(queue)
+    # serv.three_way_handshake()
+    # serv.send_file('127.0.0.1',54321)

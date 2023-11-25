@@ -10,6 +10,14 @@ class Connection:
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.socket.bind((self.ip, self.port))
 
+    # # kirim request
+    # def req(self) :
+    #     self.socket.sendto()
+
+    # # get request
+    # def getreq(self) :
+
+
     # ini send_data
     def send(self, msg : MessageInfo):
         # Send single segment into destination
