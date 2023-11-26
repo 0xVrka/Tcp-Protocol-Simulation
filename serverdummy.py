@@ -97,6 +97,7 @@ class ServerDummy:
         sn = 0
         sb = 0
         sm = n - 1
+        ack_number = -2
 
         timeout = False
         array_of_data=parse(self.file)
@@ -104,7 +105,7 @@ class ServerDummy:
 
         while True:
 
-            if sn == count:
+            if ack_number + 1 == count:
                 # send fin
                 print("Sending FIN")
                 msg = MessageInfo(host,port,Segment())
@@ -120,16 +121,19 @@ class ServerDummy:
                 self.connection.send(msg)
                 sn+=1
             
-            self.connection.set_timeout(1)
+            self.connection.set_timeout(5)
             try :
                 msg = self.connection.listen()
                 if msg.segment.get_flag().getFlag() == ackFLag:
                     print("Received ACK")
                     ack_number = msg.segment.get_header()['ackNumber']
                     sb = ack_number
+                    # ack_count += 1
+                    print(f"ack count : {ack_number}")
                     sm = sb + n - 1
                 
             except :
+                sn = sb
                 print("Timeout")
 
 
