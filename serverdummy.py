@@ -26,7 +26,7 @@ from lib.parse import parse, join
 # conn.send(message)
 
 class ServerDummy:
-    def __init__(self, host, port,path):
+    def __init__(self, host, port, path):
         self.path = path
         self.host = host
         self.port = port
@@ -141,10 +141,11 @@ class ServerDummy:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument("host", help="Server host")
     parser.add_argument("port", help="Server port", type=int)
     parser.add_argument("path", help="File path")
     args = parser.parse_args()
-    serv = ServerDummy('127.0.0.1',args.port, args.path)
+    serv = ServerDummy(args.host,args.port, args.path)
     queue = serv.list_request()
 
     print(queue)

@@ -7,15 +7,17 @@ from lib.parse import parse, join
 import socket
 
 class ClientDummy:
-    def __init__(self, host, port, sp, path):
+    def __init__(self, host, port, sh, sp, path):
         self.host = host
         self.port = port
         self.serverPort = sp
         self.connection = Connection(self.host, self.port)
         self.path = path
+        self.serverHost = sh
+
 
     def send_request(self):
-        msg = MessageInfo(self.host, self.serverPort, Segment())
+        msg = MessageInfo(self.serverHost, self.serverPort, Segment())
         self.connection.send(msg)
         print("Sending Request")
 
@@ -88,11 +90,13 @@ class ClientDummy:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument("host", help="Client host")
     parser.add_argument("port", help="Client port", type=int)
+    parser.add_argument("server_host", help="Server host")
     parser.add_argument("server_port", help="Server port", type=int)
     parser.add_argument("path", help="Output file path")
     args = parser.parse_args()
-    main = ClientDummy('127.0.0.1', args.port, args.server_port, args.path)
+    main = ClientDummy(args.host, args.port, args.server_host, args.server_port, args.path)
     main.send_request()
     main.three_way_handshake()
     main.receive()
