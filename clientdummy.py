@@ -64,20 +64,46 @@ class ClientDummy:
         data = b''
         arr= []
         rn = 0
+        sb = 0
+        sm = 0
         while True:
             msg = self.connection.listen()
-            if(msg.segment.valid_checksum()):
-                if(msg.segment.get_flag().getFlag() == finFlag):
+            # print("mas")
+            if (msg.segment.valid_checksum()):
+                # and msg.segment.get_header()['seqNumber'] == rn
+                if (msg.segment.get_flag().getFlag() == finFlag):
                     final=join(arr)
                     print("Received FIN")
                     break
+                
+                if (msg.segment.get_header()['seqNumber'] < rn):
+                    print("Duplicate packet")
+                    stemp = Segment()
+                    stemp.set_ack_number(msg.segment.get_header()['seqNumber'] + 1)
+                    stemp.set_flag([False, True, False])
+                    reply = MessageInfo(msg.ip, msg.port, stemp)
+                    self.connection.send(reply)
+                    continue
+
+                if (msg.segment.get_header()['seqNumber'] > rn):
+                    print("Out of order packet")
+                    # stemp = Segment()
+                    # stemp.set_ack_number(msg.segment.get_header()['seqNumber'] + 1)
+                    # stemp.set_flag([False, True, False])
+                    # reply = MessageInfo(msg.ip, msg.port, stemp)
+                    # self.connection.send(reply)
+                    continue
+                #    python clientdummy.py 127.0.0.1 5432 127.0.0.1 12345 initest.pdf
+
+                print(msg.segment.get_header()['seqNumber'])
                 rn += 1
                 arr.append(msg.segment.get_payload())
                 stemp = Segment()
-                stemp.set_ack_number(rn)
+                stemp.set_ack_number(msg.segment.get_header()['seqNumber'] + 1)
                 stemp.set_flag([False, True, False])
                 reply = MessageInfo(msg.ip, msg.port, stemp)
                 self.connection.send(reply)
+                # print(f"Sending ACK {rn}")
                 
             else:
                 print("Invalid Checksum")
