@@ -125,11 +125,17 @@ class ServerDummy:
                 msg = self.connection.listen()
                 if msg.segment.get_flag().getFlag() == ackFLag:
                     print("Received ACK")
+                    # timeout = False
                     ack_number = msg.segment.get_header()['ackNumber']
                     sb = ack_number
                     sm = sb + n - 1
+                else :
+                    print("ACK not received")
+                    sn = sb
                 
             except :
+                # timeout = True
+                sn = sb
                 print("Timeout")
 
 

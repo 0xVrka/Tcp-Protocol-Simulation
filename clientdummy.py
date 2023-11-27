@@ -20,6 +20,7 @@ class ClientDummy:
         print("Sending Request")
 
     def three_way_handshake(self):
+        print("Waiting for SYN")
         while True :
             msg = self.connection.listen()
             if msg.segment.get_flag().getFlag() == synFlag:
