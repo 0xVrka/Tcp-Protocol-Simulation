@@ -32,7 +32,7 @@ class ServerDummy:
         self.port = port
         self.connection = Connection(self.host, self.port)
         self.connection.set_timeout(99)
-        self.file = open(self.path, "rb").read()
+        # self.file = open(self.path, "rb").read()
 
     def run(self):
         while True:
@@ -71,8 +71,8 @@ class ServerDummy:
         print("Sending ACK")
         msg.segment.set_flag([False,True,False])
         self.connection.send(msg)
-
-
+    
+    # def parse(segment):
     # def three_way_handshake(self):
     #     while True :
     #         msg = self.connection.listen()
@@ -99,46 +99,64 @@ class ServerDummy:
         sm = n - 1
         ack_number = 0
         ack_count = 1
+        DATA_LIMIT = 32756
 
-        timeout = False
-        array_of_data=parse(self.file)
-        count = len(array_of_data)
-        print(count)
+        # timeout = False
+        # array_of_data=parse(self.file)
+        # count = len(array_of_data)
+        count = -99
+        end = False
+        # print(count)
+        with open(self.path, "rb") as file:
 
-        while True:
-
-            if ack_number == count:
-                # send fin
-                print("Sending FIN")
-                msg = MessageInfo(host,port,Segment())
-                msg.segment.set_flag([False,False,True])
-                self.connection.send(msg)
-                break
-
-            while (sb<=sn<=sm and sn<count) or timeout:
-                print(f"Sending segment {sn}")
-                msg = MessageInfo(host,port,Segment())
-                msg.segment.set_payload(array_of_data[sn])
-                msg.segment.set_seq_number(sn)
-                self.connection.send(msg)
-                sn+=1
-            
-            self.connection.set_timeout(0.5)
-            try :
-                msg = self.connection.listen()
-                if msg.segment.get_flag().getFlag() == ackFLag:
-                    print("Received ACK")
-                    ack_number = msg.segment.get_header()['ackNumber']
-                    # if ack_number == ack_count:
-                    sb = ack_number
-                        # ack_count += 1
-                    print(f"ack count : {ack_number}")
-                    sm = sb + n - 1
-                    
+            while True:
                 
-            except :
-                sn = sb
-                print("Timeout")
+                if ack_number == count:
+                    # send fin
+                    print("Sending FIN")
+                    msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_flag([False,False,True])
+                    self.connection.send(msg)
+                    break
+                    
+
+                while sb<=sn<=sm and not end:
+                    file.seek((sn) * DATA_LIMIT)
+                    data_segmen = file.read(DATA_LIMIT)
+                    print(f"Sending segment {sn}")
+                    msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_payload(data_segmen)
+                    msg.segment.set_seq_number(sn)
+                    self.connection.send(msg)
+                    sn+=1
+                
+                    if len(data_segmen) < DATA_LIMIT:
+                        # print("Masuk sini")
+                        count = sn
+                        end = True
+                        # print(count)
+
+                self.connection.set_timeout(0.5)
+                try :
+                    msg = self.connection.listen()
+                    if (msg.segment.valid_checksum()):
+                        if msg.segment.get_flag().getFlag() == ackFLag:
+                            print("Received ACK")
+                            ack_number = msg.segment.get_header()['ackNumber']
+
+                            # if ack_number == ack_count:
+                            sb = ack_number
+                                # ack_count += 1
+                            print(f"ack count : {ack_number}")
+                            sm = sb + n - 1
+                    else :
+                        print("Checksum invalid")
+                        
+                    
+                except :
+                    sn = sb
+                    end = False
+                    print("Timeout")
 
 
 
