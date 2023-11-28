@@ -18,7 +18,7 @@ Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
 2. Make sure to have all the dependencies installed
 
 ## How To Run
-- On mac
+- On mac/linux
   - server
   
   ``` python3 server.py -sh <server ip> -sp <server port> -f <path to file>```
@@ -35,7 +35,7 @@ Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
 ``` python3 client.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port> -f <path to new file>```
 
 ## How to play Tic Tac Toe
-- On mac
+- On mac/linux
   - server
   
   ``` python3 serverTictactoe.py -sh <server ip> -sp <server port>```
@@ -46,11 +46,11 @@ Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
 - On windows
   - server
   
-``` python serverTictactoe.py -sh <server ip> -sp <server port>```
-
+  ``` python serverTictactoe.py -sh <server ip> -sp <server port>```
   - client
-  
+
   ``` python clientTictactoe.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port>```
+
 
 ## Bonus
 - [x] seek function
