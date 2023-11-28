@@ -136,7 +136,7 @@ if __name__ == '__main__':
     parser.add_argument("-cp","--port",default=54321, help="Client port", type=int)
     parser.add_argument("-sh","--server_host", default="127.0.0.1", help="Server host")
     parser.add_argument("-sp","--server_port", default=12345, help="Server port", type=int)
-    parser.add_argument("-f","--path", help="Output file path")
+    parser.add_argument("-f","--path",default='', help="Output file path")
     args = parser.parse_args()
     main = ClientDummy(args.host, args.port, args.server_host, args.server_port, args.path)
     main.send_request()

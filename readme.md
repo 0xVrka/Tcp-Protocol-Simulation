@@ -1,6 +1,44 @@
-how to run
-on linux/mac
-- server
-  python3 serverdummy.py -f [namafile]   
-- client
-  python3 clientdummy.py -cp 54332 -f zc.png
+# Tubes 1 : Batu TCP
+Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
+
+
+
+## Authors
+
+- [Angger Ilham Amanullah](https://www.github.com/ilhamanullah) 13521001
+- [Raditya Naufal Abiyyu](https://github.com/Raditss/) 13521022
+
+- [Muhammad Haidar Akita Tresnadi](https://github.com/Darmodar) 13521025
+
+
+
+
+## How To Install
+1. Clone this repository
+2. Make sure to have all the dependencies installed
+
+## How To Run
+- On mac
+  - server
+  
+  ``` python3 server.py -sh <server ip> -sp <server port> -f <path to file>```
+  - client
+
+  ``` python3 client.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port> -f <path to new file>```
+
+- On windown
+  - server
+
+``` python server.py -sh <server ip> -sp <server port> -f <path to file>```
+  - client
+
+``` python3 client.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port> -f <path to new file>```
+
+## Bonus
+- [x] seek function
+- [ ] sending metadata
+- [x] peer to peer implementation
+- [x] parralelization
+- [ ] ECC
+- [X] Different end device
+- [X] Tic Tac Toe game
