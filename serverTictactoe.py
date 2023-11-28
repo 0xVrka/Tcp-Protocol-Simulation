@@ -104,11 +104,21 @@ class serverTicTacToe :
             print("Player 1 Turn")
             msg = MessageInfo(player[0][0],player[0][1],Segment())
             msg.segment.set_map(self.Olist,self.Xlist)
-            if self.p2move != None :
-                str1="player 2 last move: "+str(self.p2move)
-            else :
-                str1="-"
-            msg.segment.set_payload(str1.encode())
+            # if self.p2move != None :
+            #     str1="player 2 last move: "+str(self.p2move)
+            # else :
+            #     str1="-"
+
+            stri = ""
+            for i in range(9):
+                if(str(i+1) in self.Olist) :
+                    stri += "O"
+                elif(str(i+1) in self.Xlist) :
+                    stri += "X"
+                else :
+                    stri += "_"
+
+            msg.segment.set_payload(stri.encode())
             self.connection.send(msg)
             print("Waiting Player 1")
             msg = self.connection.listen()
@@ -126,9 +136,9 @@ class serverTicTacToe :
                     msg = MessageInfo(player[1][0],player[1][1],Segment())
                     msg.segment.set_payload("Lose".encode())
                     self.connection.send(msg)
-                    while True :
-                        input("Press Enter to continue...")
-                        break
+                    # while True :
+                    #     input("Press Enter to continue...")
+                    #     break
                     return
                 
                 elif(len(self.Olist) + len(self.Xlist) == 9) :
@@ -152,9 +162,20 @@ class serverTicTacToe :
         else :
             print("Player 2 Turn")
             msg = MessageInfo(player[1][0],player[1][1],Segment())
-            msg.segment.set_map(self.Olist,self.Xlist)
-            str2="player 1 last move: "+str(self.p1move)
-            msg.segment.set_payload(str2.encode())
+            # msg.segment.set_map(self.Olist,self.Xlist)
+            # str2="player 1 last move: "+str(self.p1move)
+
+            stri = ""
+            for i in range(9):
+                if(str(i+1) in self.Olist) :
+                    stri += "O"
+                elif(str(i+1) in self.Xlist) :
+                    stri += "X"
+                else :
+                    stri += "_"
+
+
+            msg.segment.set_payload(stri.encode())
             self.connection.send(msg)
             print("Waiting Player 2")
             msg = self.connection.listen()

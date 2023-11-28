@@ -31,7 +31,17 @@ class clientTictactoe :
                 print("Draw")
                 return
             else:
-                print(msg.segment.get_payload().decode())
+                print("Your turn")
+                print("Map :")
+                for i in range(9) :
+                    if(msg.segment.get_payload().decode()[i] == "O") :
+                        print("O", end="")
+                    elif(msg.segment.get_payload().decode()[i] == "X") :
+                        print("X", end="")
+                    else :
+                        print("_", end="")
+                    if(i%3 == 2) :
+                        print()
             # print(msg.segment.get_payload().decode())
             # print("list and opponent list")
 
