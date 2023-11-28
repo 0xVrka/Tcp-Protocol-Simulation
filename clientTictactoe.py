@@ -6,16 +6,17 @@ from lib.parse import parse, join
 import socket
 
 class clientTictactoe :
-    def __init__(self, host, port, sp) :
+    def __init__(self, host, port, sh, sp) :
         self.host = host
         self.port = port
+        self.serverHost = sh
         self.serverPort = sp
         self.connection = Connection(self.host,self.port)
         self.list = []
         self.opponentList = []
 
     def requestJoin(self) :
-        msg = MessageInfo(self.host, self.serverPort, Segment())
+        msg = MessageInfo(self.serverHost, self.serverPort, Segment())
         self.connection.send(msg)
         print("Request to join")
 
@@ -82,7 +83,7 @@ class clientTictactoe :
                     break
                 except ValueError:
                     print("Invalid input, please input number between 1-9")
-            msg = MessageInfo(self.host, self.serverPort, Segment())
+            msg = MessageInfo(self.serverHost, self.serverPort, Segment())
             # encode move first become bit
             move=str(move)
             msg.segment.set_payload(move.encode())
