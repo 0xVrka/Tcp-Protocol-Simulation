@@ -42,8 +42,8 @@ class ServerDummy:
             self.connection.send(message)
             print(self.connection.receive())
     
-    def list_request(self):
-        queue = []
+    def list_request(self,queue):
+        # queue = []
         print("listening request")
         while True:
             msg = self.connection.listen()
@@ -51,28 +51,34 @@ class ServerDummy:
             # print(msg.segment.get_bytes())
             # print(msg.tuple())
             queue.append(msg.tuple())
-            print("listen more ? (y/n)")
-            if input() == 'n':
-                return queue
-            print("listening request")
+            break
+            # print("listen more ? (y/n)")
+            # if input() == 'n':
+                # return queue
+            # print("listening request")
 
-    def three_way_handshake(self,tuple) :
+    def three_way_handshake(self,host:str,port:int) :
         segs = Segment()
-        msg = MessageInfo(tuple[0],tuple[1],segs)
+        msg = MessageInfo(host,port,segs)
         print("Sending SYN")
         segs.set_flag([True,False,False])
         self.connection.send(msg)
-
+        
+        self.connection.set_timeout(5)
         print("Waiting for SYN-ACK")
-        while True :
-            msg = self.connection.listen()
-            if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
-                print("Received SYN-ACK")
-                break
-
+        try:
+            while True :
+                msg = self.connection.listen()
+                if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
+                    print("Received SYN-ACK")
+                    break
+        except:
+            return False
+        
         print("Sending ACK")
         msg.segment.set_flag([False,True,False])
         self.connection.send(msg)
+        return True
     
     # def parse(segment):
     # def three_way_handshake(self):
@@ -160,6 +166,13 @@ class ServerDummy:
                 end = False
                 print("Timeout")
 
+    def listen_and_send (self,host:str,port:int):
+        twh = False
+        while not twh :
+            twh=self.three_way_handshake(host,port)
+        self.send_file(host,port)
+
+
 
 
 
@@ -174,25 +187,51 @@ if __name__ == '__main__':
     parser.add_argument("path", help="File path")
     args = parser.parse_args()
     serv = ServerDummy(args.host,args.port, args.path)
-    queue = serv.list_request()
+    # queue = serv.list_request()
 
-    print(queue)
+    # print(queue)
     while True :
-        processes = []
+        # threads = []
+        clients = []
+        client_list=[]
+        # print("listening request")
+        # while True:
+        #     msg = serv.connection.listen()
+        #     print("received request from : ", f"{msg.ip} : {msg.port}")
+        #     # print(msg.segment.get_bytes())
+        #     # print(msg.tuple())
+        #     queue.append(msg.tuple())
+        #     # print("listen more ? (y/n)")
+        #     # if input() == 'n':
+
+        #         # return queue
+        #     # print("listening request")
+        #     break
+        msg = serv.connection.listen()
+        print("received request from : ", f"{msg.ip} : {msg.port}")
+        tuplee=[msg.ip,msg.port]
+        # if tuple is not in client list
+        
+        client = threading.Thread(target=serv.listen_and_send, args=(msg.ip,msg.port,))
+        client.start()
+        clients.append(client)
+        
+        # processes = []
         # tuple = queue.pop(0)
         # tuple2 = queue.pop(0)
         # process1 = Process(target=serv.three_way_handshake, args=(tuple,))
         # process2 = Process(target=serv.three_way_handshake, args=(tuple2,))
 
-        threads = []
+        
 
         # # for host, port in hosts:
-        for i in queue:
-            # thread = threading.Thread(target=serv.three_way_handshake, args=(i,))
-            thread = threading.Thread(target=serv.send_file, args=(i[0], i[1]))
-            threads.append(thread)
-            thread.start()
-            print("send file to", i)
+        # for i in queue:
+        #     # thread = threading.Thread(target=serv.three_way_handshake, args=(i,))
+        #     threeway = threading.Thread(target=serv.three_way_handshake, args=(i,))
+        #     thread = threading.Thread(target=serv.send_file, args=(i[0], i[1]))
+        #     threads.append(thread)
+        #     thread.start()
+        #     print("send file to", i)
 
         # thread2 = threading.Thread(target=serv.send_file, args=(tuple2[0], tuple2[1]))
         
@@ -204,8 +243,8 @@ if __name__ == '__main__':
         # print("send file to", tuple2)
         # thread2.start()
 
-        for thread in threads:
-            thread.join()
+        # for thread in threads:
+        #     thread.join()
 
         # process3 = Process(target=serv.send_file, args=(tuple[0],tuple[1],))
         # process4 = Process(target=serv.send_file, args=(tuple2[0],tuple2[1],))
@@ -254,8 +293,8 @@ if __name__ == '__main__':
         # serv.send_file(tuple[0],tuple[1])
 
         # if(queue == []):
-        print("finish")
-        break
+        # print("finish")
+        # break
         # print("Next send file")
         
     # print(queue)

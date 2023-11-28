@@ -23,21 +23,29 @@ class ClientDummy:
 
     def three_way_handshake(self):
         while True :
-            msg = self.connection.listen()
-            if msg.segment.get_flag().getFlag() == synFlag:
-                print("Received SYN")
-                break
+            self.connection.set_timeout(1.5)
+            try:
+                # while True :
+                msg = self.connection.listen()
+                if msg.segment.get_flag().getFlag() == synFlag:
+                    print("Received SYN")
+                        # break
+            except:
+                return False
+            
+            print("Sending SYN-ACK")
+            msg.segment.set_flag([True,True,False])
+            self.connection.send(msg)
+            self.connection.set_timeout(1.5)
+            try:
+                while True :
+                    msg = self.connection.listen()
+                    if msg.segment.get_flag().getFlag() == ackFLag:
+                        print("Received ACK")
+                        return True
+            except:
+                return False
         
-        print("Sending SYN-ACK")
-        msg.segment.set_flag([True,True,False])
-        self.connection.send(msg)
-
-        while True :
-            msg = self.connection.listen()
-            if msg.segment.get_flag().getFlag() == ackFLag:
-                print("Received ACK")
-                break
-
 
     # def three_way_handshake(self):
     #     segs = Segment()
@@ -124,7 +132,10 @@ if __name__ == '__main__':
     args = parser.parse_args()
     main = ClientDummy(args.host, args.port, args.server_host, args.server_port, args.path)
     main.send_request()
-    # main.three_way_handshake()
+    
+    thw = main.three_way_handshake()
+    while not thw :
+        thw = main.three_way_handshake()
     main.receive()
 
 
