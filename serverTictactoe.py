@@ -6,6 +6,7 @@ from lib.parse import parse
 
 
 
+
 class serverTicTacToe :
     def __init__(self,host,port) :
         self.host = host
@@ -14,6 +15,8 @@ class serverTicTacToe :
         self.connection.set_timeout(99)
         self.Olist = []
         self.Xlist = []
+        self.p1move = None
+        self.p2move = None
 
     def listenPlayer(self) :
         arr = []
@@ -45,19 +48,103 @@ class serverTicTacToe :
             self.Xlist.append(move)
             return True
 
+    def checkWinO(self) :
+        if(len(self.Olist) >= 3) :
+            if("1" in self.Olist and "2" in self.Olist and "3" in self.Olist) :
+                return True
+            elif("4" in self.Olist and "5" in self.Olist and "6" in self.Olist) :
+                return True
+            elif("7" in self.Olist and "8" in self.Olist and "9" in self.Olist) :
+                return True
+            elif("1" in self.Olist and "4" in self.Olist and "7" in self.Olist) :
+                return True
+            elif("2" in self.Olist and "5" in self.Olist and "8" in self.Olist) :
+                return True
+            elif("3" in self.Olist and "6" in self.Olist and "9" in self.Olist) :
+                return True
+            elif("1" in self.Olist and "5" in self.Olist and "9" in self.Olist) :
+                return True
+            elif("3" in self.Olist and "5" in self.Olist and "7" in self.Olist) :
+                return True
+            else :
+                return False
+        else :
+            return False
+        
+    def checkWinX(self) :
+        if(len(self.Xlist) >= 3) :
+            if("1" in self.Xlist and "2" in self.Xlist and "3" in self.Xlist) :
+                return True
+            elif("4" in self.Xlist and "5" in self.Xlist and "6" in self.Xlist) :
+                return True
+            elif("7" in self.Xlist and "8" in self.Xlist and "9" in self.Xlist) :
+                return True
+            elif("1" in self.Xlist and "4" in self.Xlist and "7" in self.Xlist) :
+                return True
+            elif("2" in self.Xlist and "5" in self.Xlist and "8" in self.Xlist) :
+                return True
+            elif("3" in self.Xlist and "6" in self.Xlist and "9" in self.Xlist) :
+                return True
+            elif("1" in self.Xlist and "5" in self.Xlist and "9" in self.Xlist) :
+                return True
+            elif("3" in self.Xlist and "5" in self.Xlist and "7" in self.Xlist) :
+                return True
+            else :
+                return False
+        else :
+            return False
+
     def game(self, player, turn) :
-        turn = turn % 2
-        if(turn == 0) :
+        # turn = turn % 2
+
+        print("Olist :",self.Olist)
+        print("Xlist :",self.Xlist)
+
+        if(turn%2 == 0) :
             print("Player 1 Turn")
             msg = MessageInfo(player[0][0],player[0][1],Segment())
             msg.segment.set_map(self.Olist,self.Xlist)
+            if self.p2move != None :
+                str1="player 2 last move: "+str(self.p2move)
+            else :
+                str1="-"
+            msg.segment.set_payload(str1.encode())
             self.connection.send(msg)
             print("Waiting Player 1")
             msg = self.connection.listen()
-            if(self.validateO(msg.segment.get_move())) :
-                print("Player 1 move :", msg.segment.get_move())
+            self.p1move=msg.segment.get_payload().decode()
+            if(self.validateO(msg.segment.get_payload().decode())) :
+                print("Player 1 move :", msg.segment.get_payload().decode())
                 turn += 1
-                self.game(player,turn)
+
+                if(self.checkWinO()) :
+                    print("Player 1 Win")
+                    msg = MessageInfo(player[0][0],player[0][1],Segment())
+                    msg.segment.set_payload("Win".encode())
+                    self.connection.send(msg)
+                    
+                    msg = MessageInfo(player[1][0],player[1][1],Segment())
+                    msg.segment.set_payload("Lose".encode())
+                    self.connection.send(msg)
+                    while True :
+                        input("Press Enter to continue...")
+                        break
+                    return
+                
+                elif(len(self.Olist) + len(self.Xlist) == 9) :
+                    print("Draw")
+                    msg = MessageInfo(player[0][0],player[0][1],Segment())
+                    msg.segment.set_payload("Draw".encode())
+                    self.connection.send(msg)
+                    
+                    msg = MessageInfo(player[1][0],player[1][1],Segment())
+                    msg.segment.set_payload("Draw".encode())
+                    self.connection.send(msg)
+                    return
+                
+                else :
+                    self.game(player,turn)
+                    
             else :
                 print("Invalid Move")
                 self.game(player,turn)
@@ -65,14 +152,42 @@ class serverTicTacToe :
         else :
             print("Player 2 Turn")
             msg = MessageInfo(player[1][0],player[1][1],Segment())
-            msg.set_map(self.Olist,self.Xlist)
+            msg.segment.set_map(self.Olist,self.Xlist)
+            str2="player 1 last move: "+str(self.p1move)
+            msg.segment.set_payload(str2.encode())
             self.connection.send(msg)
             print("Waiting Player 2")
             msg = self.connection.listen()
-            if(self.validateX(msg.segment.get_move())) :
-                print("Player 2 move :", msg.segment.get_move())
+            self.p2move=msg.segment.get_payload().decode()
+            if(self.validateX(msg.segment.get_payload().decode())) :
+                print("Player 2 move :", msg.segment.get_payload().decode())
                 turn += 1
-                self.game(player,turn)
+
+                if(self.checkWinX()) :
+                    print("Player 2 Win")
+                    msg = MessageInfo(player[1][0],player[1][1],Segment())
+                    msg.segment.set_payload("Win".encode())
+                    self.connection.send(msg)
+                    
+                    msg = MessageInfo(player[0][0],player[0][1],Segment())
+                    msg.segment.set_payload("Lose".encode())
+                    self.connection.send(msg)
+                    return
+                
+                elif(len(self.Olist) + len(self.Xlist) == 9) :
+                    print("Draw")
+                    msg = MessageInfo(player[1][0],player[1][1],Segment())
+                    msg.segment.set_payload("Draw".encode())
+                    self.connection.send(msg)
+                    
+                    msg = MessageInfo(player[0][0],player[0][1],Segment())
+                    msg.segment.set_payload("Draw".encode())
+                    self.connection.send(msg)
+                    return
+                
+                else :
+                    self.game(player,turn)
+
             else :
                 print("Invalid Move")
                 self.game(player,turn)
