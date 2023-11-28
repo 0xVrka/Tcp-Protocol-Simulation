@@ -45,9 +45,11 @@ Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
 
 - On windows
   - server
+  
 ``` python serverTictactoe.py -sh <server ip> -sp <server port>```
 
   - client
+  
   ``` python clientTictactoe.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port>```
 
 ## Bonus
