@@ -23,7 +23,7 @@ class ClientDummy:
 
     def three_way_handshake(self):
         while True :
-            self.connection.set_timeout(1.5)
+            self.connection.set_timeout(5)
             try:
                 # while True :
                 msg = self.connection.listen()
@@ -36,8 +36,8 @@ class ClientDummy:
             print("Sending SYN-ACK")
             msg.segment.set_flag([True,True,False])
             self.connection.send(msg)
-            self.connection.set_timeout(1.5)
-            try:
+            self.connection.set_timeout(5)
+            try:    
                 while True :
                     msg = self.connection.listen()
                     if msg.segment.get_flag().getFlag() == ackFLag:
@@ -75,8 +75,12 @@ class ClientDummy:
         sb = 0
         sm = 0
         while True:
-            msg = self.connection.listen()
-            # print("mas")
+            self.connection.set_timeout(99)
+            try:
+                msg = self.connection.listen()
+            except:
+                print("Timeout")
+                continue
             if (msg.segment.valid_checksum()):
                 # and msg.segment.get_header()['seqNumber'] == rn
                 if (msg.segment.get_flag().getFlag() == finFlag):

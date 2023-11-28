@@ -42,8 +42,8 @@ class ServerDummy:
             self.connection.send(message)
             print(self.connection.receive())
     
-    def list_request(self,queue):
-        # queue = []
+    def list_request(self):
+        queue = []
         print("listening request")
         while True:
             msg = self.connection.listen()
@@ -51,11 +51,13 @@ class ServerDummy:
             # print(msg.segment.get_bytes())
             # print(msg.tuple())
             queue.append(msg.tuple())
-            break
-            # print("listen more ? (y/n)")
-            # if input() == 'n':
-                # return queue
-            # print("listening request")
+            # add three way handshake
+            self.three_way_handshake(msg.ip,msg.port)
+            # break
+            print("listen more ? (y/n)")
+            if input() == 'n':
+                return queue
+            print("listening request")
 
     def three_way_handshake(self,host:str,port:int) :
         segs = Segment()
@@ -69,7 +71,7 @@ class ServerDummy:
         try:
             while True :
                 msg = self.connection.listen()
-                if msg.segment.get_flag().getFlag() == (synFlag | ackFLag):
+                if msg.segment.get_flag().getFlag() == (synFlag | ackFLag) and host == msg.ip and port == msg.port:
                     print("Received SYN-ACK")
                     break
         except:
@@ -117,46 +119,53 @@ class ServerDummy:
         # print(count)
         file = open(self.path, "rb")
         while True:
-            if ack_number == count:
-                # send fin
-                print("Sending FIN")
-                msg = MessageInfo(host,port,Segment())
-                msg.segment.set_flag([False,False,True])
-                self.connection.send(msg)
-                break
+            try:
+                if ack_number == count:
+                    # send fin
+                    print("Sending FIN")
+                    msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_flag([False,False,True])
+                    self.connection.send(msg)
+                    break
+                    
                 
-            
-            while sb<=sn<=sm and not end:
-                file.seek((sn) * 32756)
-                data_segmen = file.read(32756)
-                # data_segmen = array_of_data[sn]
-                print(f"Sending segment {sn}")
+                while sb<=sn<=sm and not end:
+                    file.seek((sn) * 32756)
+                    data_segmen = file.read(32756)
+                    # data_segmen = array_of_data[sn]
+                    print(f"Sending segment {sn}")
 
-                msg = MessageInfo(host,port,Segment())
-                msg.segment.set_payload(data_segmen)
-                msg.segment.set_seq_number(sn)
-                self.connection.send(msg)
-                sn+=1
-            
-                if len(data_segmen) < 32756:
-                    # print("Masuk sini")
-                    count = sn
-                    end = True
-                    # print(count)
+                    msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_payload(data_segmen)
+                    msg.segment.set_seq_number(sn)
+                    self.connection.send(msg)
+                    sn+=1
+                
+                    if len(data_segmen) < 32756:
+                        # print("Masuk sini")
+                        count = sn
+                        end = True
+                        # print(count)
+            except:
+                print("Timeout")
+                continue
 
             self.connection.set_timeout(0.5)
+
             try :
                 msg = self.connection.listen()
                 if (msg.segment.valid_checksum()):
-                    if msg.segment.get_flag().getFlag() == ackFLag:
+                    if msg.segment.get_flag().getFlag() == ackFLag and host == msg.ip and port == msg.port:
                         print("Received ACK")
                         ack_number = msg.segment.get_header()['ackNumber']
-
+                        
                         # if ack_number == ack_count:
-                        sb = ack_number
                             # ack_count += 1
+                        sb = ack_number
                         print(f"ack count : {ack_number}")
                         sm = sb + n - 1
+                        # else:
+                            # raise Exception("ack number not in order")
                 else :
                     print("Checksum invalid")
                     
@@ -166,7 +175,7 @@ class ServerDummy:
                 end = False
                 print("Timeout")
 
-    def listen_and_send (self,host:str,port:int):
+    def shake_and_send (self,host:str,port:int):
         twh = False
         while not twh :
             twh=self.three_way_handshake(host,port)
@@ -187,13 +196,13 @@ if __name__ == '__main__':
     parser.add_argument("path", help="File path")
     args = parser.parse_args()
     serv = ServerDummy(args.host,args.port, args.path)
-    # queue = serv.list_request()
+    queue = serv.list_request()
 
     # print(queue)
     while True :
-        # threads = []
-        clients = []
-        client_list=[]
+        threads = []
+        # clients = []
+        # client_list=[]
         # print("listening request")
         # while True:
         #     msg = serv.connection.listen()
@@ -207,14 +216,14 @@ if __name__ == '__main__':
         #         # return queue
         #     # print("listening request")
         #     break
-        msg = serv.connection.listen()
-        print("received request from : ", f"{msg.ip} : {msg.port}")
-        tuplee=[msg.ip,msg.port]
-        # if tuple is not in client list
-        
-        client = threading.Thread(target=serv.listen_and_send, args=(msg.ip,msg.port,))
-        client.start()
-        clients.append(client)
+        # msg = serv.connection.listen()
+        # print("received request from : ", f"{msg.ip} : {msg.port}")
+        # tuplee=[msg.ip,msg.port]
+        # # if tuple is not in client list
+
+        # client = threading.Thread(target=serv.listen_and_send, args=(msg.ip,msg.port,))
+        # client.start()
+        # clients.append(client)
         
         # processes = []
         # tuple = queue.pop(0)
@@ -224,14 +233,14 @@ if __name__ == '__main__':
 
         
 
-        # # for host, port in hosts:
-        # for i in queue:
-        #     # thread = threading.Thread(target=serv.three_way_handshake, args=(i,))
-        #     threeway = threading.Thread(target=serv.three_way_handshake, args=(i,))
-        #     thread = threading.Thread(target=serv.send_file, args=(i[0], i[1]))
-        #     threads.append(thread)
-        #     thread.start()
-        #     print("send file to", i)
+        # for host, port in hosts:
+        for i in queue:
+            # thread = threading.Thread(target=serv.three_way_handshake, args=(i,))
+            # threeway = threading.Thread(target=serv.three_way_handshake, args=(i,))
+            thread = threading.Thread(target=serv.send_file, args=(i[0], i[1]))
+            threads.append(thread)
+            thread.start()
+            print("send file to", i)
 
         # thread2 = threading.Thread(target=serv.send_file, args=(tuple2[0], tuple2[1]))
         
@@ -243,8 +252,8 @@ if __name__ == '__main__':
         # print("send file to", tuple2)
         # thread2.start()
 
-        # for thread in threads:
-        #     thread.join()
+        for thread in threads:
+            thread.join()
 
         # process3 = Process(target=serv.send_file, args=(tuple[0],tuple[1],))
         # process4 = Process(target=serv.send_file, args=(tuple2[0],tuple2[1],))
@@ -293,8 +302,8 @@ if __name__ == '__main__':
         # serv.send_file(tuple[0],tuple[1])
 
         # if(queue == []):
-        # print("finish")
-        # break
+        print("finish")
+        break
         # print("Next send file")
         
     # print(queue)
