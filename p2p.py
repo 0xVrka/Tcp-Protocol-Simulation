@@ -1,6 +1,6 @@
 import argparse
-from serverdummy import ServerDummy
-from clientdummy import ClientDummy
+from server import ServerDummy
+from client import ClientDummy
 from lib.connection import Connection
 from lib.messageInfo import MessageInfo
 from lib.segment import Segment, synFlag, ackFLag
