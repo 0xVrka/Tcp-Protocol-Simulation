@@ -111,7 +111,7 @@ class ServerDummy:
         print("Sending file")
         n = 4
         sn = 0
-        sb = -1
+        sb = 0
         sm = n - 1
         ack_number = 0
         ack_count = 1
@@ -127,12 +127,15 @@ class ServerDummy:
         while True:
             # try:
             if ack_number == count:
-                # send fin
-                print("Sending FIN")
-                msg = MessageInfo(host,port,Segment())
-                msg.segment.set_flag([False,False,True])
-                self.connection.send(msg)
+                for i in range(20):
+                    print("Sending FIN")
+                    msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_flag([False,False,True])
+                    self.connection.send(msg)
+                        # print exception
                 break
+                
+                       
                 
             
             while sb<=sn<=sm and not end and sn < count:
@@ -147,10 +150,10 @@ class ServerDummy:
                 self.connection.send(msg)
                 sn+=1
             
-                if len(data_segmen) < 32756:
-                    # print("Masuk sini")
-                    count = sn
-                    end = True
+                # if len(data_segmen) < 32756:
+                #     # print("Masuk sini")
+                #     count = sn
+                #     end = True
                         # print(count)
             # except:
             #     print("Timeout")
@@ -186,7 +189,7 @@ class ServerDummy:
         print("Sending file")
         n = 4
         sn = 0
-        sb = -1
+        sb = 0
         sm = n - 1
         ack_number = 0
         # ack_count = 1
@@ -202,14 +205,12 @@ class ServerDummy:
             if ack_number == count:
                 # send fin
                 for i in range(20):
-                    try:
-                        print("Sending FIN")
-                        msg = MessageInfo(host,port,Segment())
-                        msg.segment.set_flag([False,False,True])
-                        self.connection.send(msg)
-                    except:
+                    print("Sending FIN")
+                    msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_flag([False,False,True])
+                    self.connection.send(msg)
                         # print exception
-                        break
+                break
                         
             while sb<=sn<=sm and not end:
                 file.seek((sn) * 32756)

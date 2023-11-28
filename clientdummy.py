@@ -69,13 +69,14 @@ class ClientDummy:
     # def three_way_handshake2(self):
     
     def receive(self):
+        print("Receiving file")
         data = b''
         arr= []
         rn = 0
         sb = 0
         sm = 0
         while True:
-            self.connection.set_timeout(99)
+            self.connection.set_timeout(5)
             try:
                 msg = self.connection.listen()
             except:
