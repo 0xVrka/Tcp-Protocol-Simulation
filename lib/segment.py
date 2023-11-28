@@ -33,6 +33,9 @@ class Segment:
         self.header['seqNumber'] = 0
         self.header['ackNumber'] = 0
         self.header['checksum'] = 0
+        self.header['move'] = 0
+        self.header['Olist'] = []
+        self.header['Xlist'] = []
         self.header['flag'] = defFlag
         self.payload = b""
 
@@ -44,27 +47,6 @@ class Segment:
         output += f"{'Flag':24} | {self.header['flag']}\n"
         output += f"{'Payload':24} | {self.payload}\n"
         return output
-
-    # def calculate_checksum(data_bytes):
-    #     # CRC-32 parameters (CRC-32 algorithm using polynomial 0x04C11DB7)
-    #     crc_table = [0] * 256
-    #     polynomial = 0x04C11DB7  # Polynomial for CRC-32
-
-    #     for i in range(256):
-    #         crc = i << 24
-    #         for _ in range(8):
-    #             if crc & 0x80000000:
-    #                 crc = (crc << 1) ^ polynomial
-    #             else:
-    #                 crc <<= 1
-    #         crc_table[i] = crc & 0xFFFFFFFF
-
-    #     crc = 0xFFFFFFFF  # Initial value of the CRC register
-
-    #     for byte in data_bytes:
-    #         crc = ((crc << 8) & 0xFFFFFFFF) ^ crc_table[((crc >> 24) ^ byte) & 0xFF]
-
-    #     return crc & 0xFFFFFFFF  # Final CRC-32 value (32 bits)
 
     def calculate_checksum(self) -> int:
         # Calculate checksum here, return checksum result
@@ -121,7 +103,13 @@ class Segment:
             initial_flag |= finFlag
         self.header['flag'] = initial_flag
         self.update_checksum()
+
+    def set_move(self, move : int) :
+        self.header['move'] = move
     
+    def set_map(self, Olist, Xlist) :
+        self.header['Olist'] = Olist
+        self.header['Xlist'] = Xlist
 
     # -- Getter --
     def get_flag(self) -> SegmentFlag:
@@ -160,6 +148,16 @@ class Segment:
         # Get bytes without checksum
         header_bytes = struct.pack('iibb', self.header['seqNumber'], self.header['ackNumber'], self.header['flag'], defFlag)
         return header_bytes + self.payload
+    
+    def get_move(self) -> int :
+        return self.header['move']
+    
+    def get_map(self) :
+        # print("++++++++++++++++++++++++++")
+        # print(self.header['Xlist'])
+        # print(self.header['Olist'])
+        # print("++++++++++++++++++++++++++")
+        return self.header['Olist'], self.header['Xlist']
 
     # -- Checksum --
     def valid_checksum(self) -> bool:
