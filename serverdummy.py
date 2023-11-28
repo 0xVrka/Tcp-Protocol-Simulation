@@ -49,18 +49,26 @@ class ServerDummy:
             try:
                 self.connection.set_timeout(50)
                 msg = self.connection.listen()
-
-                print("received request from : ", f"{msg.ip} : {msg.port}")
-                # print(msg.segment.get_bytes())
-                # print(msg.tuple())
-                queue.append(msg.tuple())
-                # add three way handshake
-                self.three_way_handshake(msg.ip,msg.port)
-                # break
-                print("listen more ? (y/n)")
-                if input() == 'n':
-                    return queue
-                print("listening request")
+                # check if tuple already in queue
+                if (msg.tuple() in queue):
+                    print("tuple already in queue")
+                    continue
+                else: 
+                    print("received request from : ", f"{msg.ip} : {msg.port}")
+                    # print(msg.segment.get_bytes())
+                    # print(msg.tuple())
+                    queue.append(msg.tuple())
+                    # add three way handshake
+                    self.three_way_handshake(msg.ip,msg.port)
+                    # break
+                    while True:
+                        print("listen more ? (y/n)")
+                        x= input()
+                        if x == 'n'or x == 'y':
+                            break
+                    if x == 'n':
+                        return queue
+                    print("listening request")
             except:
                 print("Timeout")
                 continue
@@ -281,7 +289,11 @@ if __name__ == '__main__':
     parser.add_argument("-f","--path", help="File path")
     args = parser.parse_args()
     serv = ServerDummy(args.host,args.port, args.path)
-    opt=input("parallel (y/n)?")
+    while True :
+        opt=input("parallel (y/n)?")
+        if opt == 'n' or opt == 'y':
+            break
+        print("invalid input")
     if opt == 'y':
         # print(queue)
         queue = serv.list_request()
@@ -296,7 +308,7 @@ if __name__ == '__main__':
                 thread.join()
             print("finish")
             break
-    else:
+    elif opt == 'n':
         queue = serv.list_request()
         while True :
             tuple = queue.pop(0)
