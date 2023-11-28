@@ -216,9 +216,10 @@ class serverTicTacToe :
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="TicTacToe Server")
-    parser.add_argument("port", help="Server port", type=int)
+    parser.add_argument("-sh","--host",default="127.0.0.1", help="Server host")
+    parser.add_argument("-sp","--port",default=12345, help="Server port", type=int)
     args = parser.parse_args()
-    serv = serverTicTacToe('127.0.0.1',args.port)
+    serv = serverTicTacToe(args.host,args.port)
     player = serv.listenPlayer()
     # print(player)
     serv.game(player,0)

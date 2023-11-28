@@ -120,9 +120,12 @@ class ClientDummy:
             else:
                 print("Invalid Checksum")
 
+        
+        self.connection.close_socket()
 
         with open(self.path, "wb") as f:
             f.write(final)
+        
 
 
 

@@ -95,9 +95,11 @@ class clientTictactoe :
 
 if __name__ == '__main__' :
     parser = argparse.ArgumentParser(description="TicTacToe Client")
-    parser.add_argument("port", help="Client port", type=int)
-    parser.add_argument("serverPort", help="Server port", type=int)
+    parser.add_argument("-ch","--host",default="127.0.0.1", help="Client host")
+    parser.add_argument("-cp","--port",default=54321, help="Client port", type=int)
+    parser.add_argument("-sh","--server_host", default="127.0.0.1", help="Server host")
+    parser.add_argument("-sp","--server_port", default=12345, help="Server port", type=int)
     args = parser.parse_args()
-    cli = clientTictactoe('127.0.0.1',args.port,args.serverPort)
+    cli = clientTictactoe(args.host,args.port,args.server_host,args.server_port)
     cli.requestJoin()
     cli.playGame()

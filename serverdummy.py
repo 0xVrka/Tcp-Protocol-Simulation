@@ -201,13 +201,16 @@ class ServerDummy:
             # try:
             if ack_number == count:
                 # send fin
-                print("Sending FIN")
-                msg = MessageInfo(host,port,Segment())
-                msg.segment.set_flag([False,False,True])
-                self.connection.send(msg)
-                break
-                
-            
+                for i in range(20):
+                    try:
+                        print("Sending FIN")
+                        msg = MessageInfo(host,port,Segment())
+                        msg.segment.set_flag([False,False,True])
+                        self.connection.send(msg)
+                    except:
+                        # print exception
+                        break
+                        
             while sb<=sn<=sm and not end:
                 file.seek((sn) * 32756)
                 data_segmen = file.read(32756)
@@ -250,6 +253,7 @@ class ServerDummy:
                     
                 
             except :
+                # file.seek((sn) * 32756)
                 sn = sb
                 end = False
                 print("Timeout")
@@ -296,7 +300,7 @@ if __name__ == '__main__':
         while True :
             tuple = queue.pop(0)
             print("Three way handshake to", tuple)
-            serv.three_way_handshake(tuple)
+            serv.three_way_handshake(tuple[0],tuple[1])
             print("Sending file to", tuple)
             serv.send_file_seek(tuple[0],tuple[1])
             if(queue == []):
