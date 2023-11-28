@@ -124,7 +124,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     main = ClientDummy(args.host, args.port, args.server_host, args.server_port, args.path)
     main.send_request()
-    main.three_way_handshake()
+    # main.three_way_handshake()
     main.receive()
 
 
