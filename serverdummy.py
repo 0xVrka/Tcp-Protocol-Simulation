@@ -33,8 +33,8 @@ class ServerDummy:
         self.host = host
         self.port = port
         self.connection = Connection(self.host, self.port)
-        self.connection.set_timeout(99)
-        # self.file = open(self.path, "rb").read()
+        self.connection.set_timeout(999999)
+        self.file = open(self.path, "rb").read()
 
     def run(self):
         while True:
@@ -46,18 +46,24 @@ class ServerDummy:
         queue = []
         print("listening request")
         while True:
-            msg = self.connection.listen()
-            print("received request from : ", f"{msg.ip} : {msg.port}")
-            # print(msg.segment.get_bytes())
-            # print(msg.tuple())
-            queue.append(msg.tuple())
-            # add three way handshake
-            self.three_way_handshake(msg.ip,msg.port)
-            # break
-            print("listen more ? (y/n)")
-            if input() == 'n':
-                return queue
-            print("listening request")
+            try:
+                self.connection.set_timeout(50)
+                msg = self.connection.listen()
+
+                print("received request from : ", f"{msg.ip} : {msg.port}")
+                # print(msg.segment.get_bytes())
+                # print(msg.tuple())
+                queue.append(msg.tuple())
+                # add three way handshake
+                self.three_way_handshake(msg.ip,msg.port)
+                # break
+                print("listen more ? (y/n)")
+                if input() == 'n':
+                    return queue
+                print("listening request")
+            except:
+                print("Timeout")
+                continue
 
     def three_way_handshake(self,host:str,port:int) :
         segs = Segment()
@@ -112,43 +118,43 @@ class ServerDummy:
         DATA_LIMIT = 32756
 
         # timeout = False
-        # array_of_data=parse(self.file)
-        # count = len(array_of_data)
-        count = -99
+        array_of_data=parse(self.file)
+        count = len(array_of_data)
+        # count = -99
         end = False
         # print(count)
         file = open(self.path, "rb")
         while True:
-            try:
-                if ack_number == count:
-                    # send fin
-                    print("Sending FIN")
-                    msg = MessageInfo(host,port,Segment())
-                    msg.segment.set_flag([False,False,True])
-                    self.connection.send(msg)
-                    break
-                    
+            # try:
+            if ack_number == count:
+                # send fin
+                print("Sending FIN")
+                msg = MessageInfo(host,port,Segment())
+                msg.segment.set_flag([False,False,True])
+                self.connection.send(msg)
+                break
                 
-                while sb<=sn<=sm and not end:
-                    file.seek((sn) * 32756)
-                    data_segmen = file.read(32756)
-                    # data_segmen = array_of_data[sn]
-                    print(f"Sending segment {sn}")
+            
+            while sb<=sn<=sm and not end and sn < count:
+                # file.seek((sn) * 32756)
+                # data_segmen = file.read(32756)
+                data_segmen = array_of_data[sn]
+                print(f"Sending segment {sn}")
 
-                    msg = MessageInfo(host,port,Segment())
-                    msg.segment.set_payload(data_segmen)
-                    msg.segment.set_seq_number(sn)
-                    self.connection.send(msg)
-                    sn+=1
-                
-                    if len(data_segmen) < 32756:
-                        # print("Masuk sini")
-                        count = sn
-                        end = True
+                msg = MessageInfo(host,port,Segment())
+                msg.segment.set_payload(data_segmen)
+                msg.segment.set_seq_number(sn)
+                self.connection.send(msg)
+                sn+=1
+            
+                if len(data_segmen) < 32756:
+                    # print("Masuk sini")
+                    count = sn
+                    end = True
                         # print(count)
-            except:
-                print("Timeout")
-                continue
+            # except:
+            #     print("Timeout")
+            #     continue
 
             self.connection.set_timeout(0.5)
 
