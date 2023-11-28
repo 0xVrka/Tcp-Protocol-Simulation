@@ -26,13 +26,29 @@ Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
 
   ``` python3 client.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port> -f <path to new file>```
 
-- On windown
+- On windows
   - server
 
 ``` python server.py -sh <server ip> -sp <server port> -f <path to file>```
   - client
 
 ``` python3 client.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port> -f <path to new file>```
+
+## How to play Tic Tac Toe
+- On mac
+  - server
+  
+  ``` python3 serverTictactoe.py -sh <server ip> -sp <server port>```
+  - client
+
+  ``` python3 clientTictactoe.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port>```
+
+- On windows
+  - server
+``` python serverTictactoe.py -sh <server ip> -sp <server port>```
+
+  - client
+  ``` python clientTictactoe.py -ch <client ip> -cp <client port> -sh <server ip> -sp <server port>```
 
 ## Bonus
 - [x] seek function
