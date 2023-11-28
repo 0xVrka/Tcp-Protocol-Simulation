@@ -27,7 +27,7 @@ def compare_hashes(file1_path, file2_path):
 
 if __name__ == "__main__":
     # Replace 'file1.txt' and 'file2.txt' with your file paths
-    file1_path = r'c:\Users\Haidar\Documents\Latihan coding\Tubes-Jarkom\tugas-besar-if3130-jaringan-komputer-jarkon\initest16.pdf'
-    file2_path = r'c:\Users\Haidar\Documents\Latihan coding\Tubes-Jarkom\tugas-besar-if3130-jaringan-komputer-jarkon\testtest.pdf'
+    file1_path = r'/Users/Radit/Documents/kelas/smt5/Jarkom/Untitled/tugas-besar-if3130-jaringan-komputer-jarkon/Home.mp3'
+    file2_path = r'/Users/Radit/Documents/kelas/smt5/Jarkom/Untitled/tugas-besar-if3130-jaringan-komputer-jarkon/angilham.mp3'
 
     compare_hashes(file1_path, file2_path)
