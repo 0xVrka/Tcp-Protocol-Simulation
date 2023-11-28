@@ -121,6 +121,8 @@ class ClientDummy:
             else:
                 print("Invalid Checksum")
 
+        if self.path == '':
+            self.path = msg.segment.get_payload().decode()
         
         self.connection.close_socket()
 

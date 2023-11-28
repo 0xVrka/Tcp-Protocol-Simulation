@@ -141,6 +141,7 @@ class ServerDummy:
                 for i in range(20):
                     print("Sending FIN")
                     msg = MessageInfo(host,port,Segment())
+                    msg.segment.set_payload(self.path.encode())
                     msg.segment.set_flag([False,False,True])
                     self.connection.send(msg)
                         # print exception

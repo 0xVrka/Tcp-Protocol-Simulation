@@ -36,7 +36,7 @@ Tugas Besar 1 IF3130 Jaringan Komputer Implementasi protokol TCP-like Go-Back-N
 
 ## Bonus
 - [x] seek function
-- [ ] sending metadata
+- [x] sending metadata
 - [x] peer to peer implementation
 - [x] parralelization
 - [ ] ECC
