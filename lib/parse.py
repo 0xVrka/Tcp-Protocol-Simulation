@@ -1,4 +1,4 @@
-DATA_LIMIT = 2**13
+DATA_LIMIT = 32756
 
 def parse(data: bytes) -> list:
   arr = []

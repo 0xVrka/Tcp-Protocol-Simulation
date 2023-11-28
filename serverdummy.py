@@ -26,13 +26,13 @@ from lib.parse import parse, join
 # conn.send(message)
 
 class ServerDummy:
-    def __init__(self, host, port,path):
+    def __init__(self, host, port, path):
         self.path = path
         self.host = host
         self.port = port
         self.connection = Connection(self.host, self.port)
         self.connection.set_timeout(99)
-        self.file = open(self.path, "rb").read()
+        # self.file = open(self.path, "rb").read()
 
     def run(self):
         while True:
@@ -71,8 +71,8 @@ class ServerDummy:
         print("Sending ACK")
         msg.segment.set_flag([False,True,False])
         self.connection.send(msg)
-
-
+    
+    # def parse(segment):
     # def three_way_handshake(self):
     #     while True :
     #         msg = self.connection.listen()
@@ -95,12 +95,19 @@ class ServerDummy:
         print("Sending file")
         n = 4
         sn = 0
-        sb = 0
+        sb = -1
         sm = n - 1
+        ack_number = 0
+        ack_count = 1
+        DATA_LIMIT = 32756
 
-        timeout = False
-        array_of_data=parse(self.file)
-        count = len(array_of_data)
+        # timeout = False
+        # array_of_data=parse(self.file)
+        # count = len(array_of_data)
+        count = -99
+        end = False
+        # print(count)
+        with open(self.path, "rb") as file:
 
         while True:
 
@@ -147,10 +154,11 @@ class ServerDummy:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument("host", help="Server host")
     parser.add_argument("port", help="Server port", type=int)
     parser.add_argument("path", help="File path")
     args = parser.parse_args()
-    serv = ServerDummy('127.0.0.1',args.port, args.path)
+    serv = ServerDummy(args.host,args.port, args.path)
     queue = serv.list_request()
 
     print(queue)

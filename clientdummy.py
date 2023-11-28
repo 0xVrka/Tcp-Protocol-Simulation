@@ -7,15 +7,17 @@ from lib.parse import parse, join
 import socket
 
 class ClientDummy:
-    def __init__(self, host, port, sp, path):
+    def __init__(self, host, port, sh, sp, path):
         self.host = host
         self.port = port
         self.serverPort = sp
         self.connection = Connection(self.host, self.port)
         self.path = path
+        self.serverHost = sh
+
 
     def send_request(self):
-        msg = MessageInfo(self.host, self.serverPort, Segment())
+        msg = MessageInfo(self.serverHost, self.serverPort, Segment())
         self.connection.send(msg)
         print("Sending Request")
 
@@ -63,20 +65,46 @@ class ClientDummy:
         data = b''
         arr= []
         rn = 0
+        sb = 0
+        sm = 0
         while True:
             msg = self.connection.listen()
-            if(msg.segment.valid_checksum()):
-                if(msg.segment.get_flag().getFlag() == finFlag):
+            # print("mas")
+            if (msg.segment.valid_checksum()):
+                # and msg.segment.get_header()['seqNumber'] == rn
+                if (msg.segment.get_flag().getFlag() == finFlag):
                     final=join(arr)
                     print("Received FIN")
                     break
+                
+                if (msg.segment.get_header()['seqNumber'] < rn):
+                    print("Duplicate packet")
+                    stemp = Segment()
+                    stemp.set_ack_number(msg.segment.get_header()['seqNumber'] + 1)
+                    stemp.set_flag([False, True, False])
+                    reply = MessageInfo(msg.ip, msg.port, stemp)
+                    self.connection.send(reply)
+                    continue
+
+                if (msg.segment.get_header()['seqNumber'] > rn):
+                    print("Out of order packet")
+                    # stemp = Segment()
+                    # stemp.set_ack_number(msg.segment.get_header()['seqNumber'] + 1)
+                    # stemp.set_flag([False, True, False])
+                    # reply = MessageInfo(msg.ip, msg.port, stemp)
+                    # self.connection.send(reply)
+                    continue
+                #    python clientdummy.py 127.0.0.1 5432 127.0.0.1 12345 initest.pdf
+
+                print(msg.segment.get_header()['seqNumber'])
                 rn += 1
                 arr.append(msg.segment.get_payload())
                 stemp = Segment()
-                stemp.set_ack_number(rn)
+                stemp.set_ack_number(msg.segment.get_header()['seqNumber'] + 1)
                 stemp.set_flag([False, True, False])
                 reply = MessageInfo(msg.ip, msg.port, stemp)
                 self.connection.send(reply)
+                # print(f"Sending ACK {rn}")
                 
             else:
                 print("Invalid Checksum")
@@ -89,11 +117,13 @@ class ClientDummy:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument("host", help="Client host")
     parser.add_argument("port", help="Client port", type=int)
+    parser.add_argument("server_host", help="Server host")
     parser.add_argument("server_port", help="Server port", type=int)
     parser.add_argument("path", help="Output file path")
     args = parser.parse_args()
-    main = ClientDummy('127.0.0.1', args.port, args.server_port, args.path)
+    main = ClientDummy(args.host, args.port, args.server_host, args.server_port, args.path)
     main.send_request()
     main.three_way_handshake()
     main.receive()
