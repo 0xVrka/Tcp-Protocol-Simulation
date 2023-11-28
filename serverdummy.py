@@ -191,9 +191,10 @@ class ServerDummy:
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument("host", help="Server host")
-    parser.add_argument("port", help="Server port", type=int)
-    parser.add_argument("path", help="File path")
+    
+    parser.add_argument("-sh","--host",default="127.0.0.1", help="Server host")
+    parser.add_argument("-sp","--port",default=12345, help="Server port", type=int)
+    parser.add_argument("-f","--path", help="File path")
     args = parser.parse_args()
     serv = ServerDummy(args.host,args.port, args.path)
     queue = serv.list_request()
