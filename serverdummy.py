@@ -44,6 +44,7 @@ class ServerDummy:
     
     def list_request(self):
         queue = []
+        thw = False
         print("listening request")
         while True:
             try:
@@ -59,7 +60,9 @@ class ServerDummy:
                     # print(msg.tuple())
                     queue.append(msg.tuple())
                     # add three way handshake
-                    self.three_way_handshake(msg.ip,msg.port)
+                    thw = self.three_way_handshake(msg.ip,msg.port)
+                    while not thw:
+                        thw = self.three_way_handshake(msg.ip,msg.port)
                     # break
                     while True:
                         print("listen more ? (y/n)")
@@ -312,8 +315,6 @@ if __name__ == '__main__':
         queue = serv.list_request()
         while True :
             tuple = queue.pop(0)
-            print("Three way handshake to", tuple)
-            serv.three_way_handshake(tuple[0],tuple[1])
             print("Sending file to", tuple)
             serv.send_file_seek(tuple[0],tuple[1])
             if(queue == []):
