@@ -3,6 +3,8 @@ from lib.connection import Connection
 from lib.messageInfo import MessageInfo
 from lib.segment import Segment, synFlag, ackFLag
 from lib.parse import parse, join
+from multiprocessing import Process
+import threading
 
 
 # conn = Connection('127.0.0.1', 6942)
@@ -107,56 +109,56 @@ class ServerDummy:
         count = -99
         end = False
         # print(count)
-        with open(self.path, "rb") as file:
-
-            while True:
+        file = open(self.path, "rb")
+        while True:
+            if ack_number == count:
+                # send fin
+                print("Sending FIN")
+                msg = MessageInfo(host,port,Segment())
+                msg.segment.set_flag([False,False,True])
+                self.connection.send(msg)
+                break
                 
-                if ack_number == count:
-                    # send fin
-                    print("Sending FIN")
-                    msg = MessageInfo(host,port,Segment())
-                    msg.segment.set_flag([False,False,True])
-                    self.connection.send(msg)
-                    break
-                    
+            
+            while sb<=sn<=sm and not end:
+                file.seek((sn) * 32756)
+                data_segmen = file.read(32756)
+                # data_segmen = array_of_data[sn]
+                print(f"Sending segment {sn}")
 
-                while sb<=sn<=sm and not end:
-                    file.seek((sn) * DATA_LIMIT)
-                    data_segmen = file.read(DATA_LIMIT)
-                    print(f"Sending segment {sn}")
-                    msg = MessageInfo(host,port,Segment())
-                    msg.segment.set_payload(data_segmen)
-                    msg.segment.set_seq_number(sn)
-                    self.connection.send(msg)
-                    sn+=1
+                msg = MessageInfo(host,port,Segment())
+                msg.segment.set_payload(data_segmen)
+                msg.segment.set_seq_number(sn)
+                self.connection.send(msg)
+                sn+=1
+            
+                if len(data_segmen) < 32756:
+                    # print("Masuk sini")
+                    count = sn
+                    end = True
+                    # print(count)
+
+            self.connection.set_timeout(0.5)
+            try :
+                msg = self.connection.listen()
+                if (msg.segment.valid_checksum()):
+                    if msg.segment.get_flag().getFlag() == ackFLag:
+                        print("Received ACK")
+                        ack_number = msg.segment.get_header()['ackNumber']
+
+                        # if ack_number == ack_count:
+                        sb = ack_number
+                            # ack_count += 1
+                        print(f"ack count : {ack_number}")
+                        sm = sb + n - 1
+                else :
+                    print("Checksum invalid")
+                    
                 
-                    if len(data_segmen) < DATA_LIMIT:
-                        # print("Masuk sini")
-                        count = sn
-                        end = True
-                        # print(count)
-
-                self.connection.set_timeout(0.5)
-                try :
-                    msg = self.connection.listen()
-                    if (msg.segment.valid_checksum()):
-                        if msg.segment.get_flag().getFlag() == ackFLag:
-                            print("Received ACK")
-                            ack_number = msg.segment.get_header()['ackNumber']
-
-                            # if ack_number == ack_count:
-                            sb = ack_number
-                                # ack_count += 1
-                            print(f"ack count : {ack_number}")
-                            sm = sb + n - 1
-                    else :
-                        print("Checksum invalid")
-                        
-                    
-                except :
-                    sn = sb
-                    end = False
-                    print("Timeout")
+            except :
+                sn = sb
+                end = False
+                print("Timeout")
 
 
 
@@ -176,17 +178,85 @@ if __name__ == '__main__':
 
     print(queue)
     while True :
-        tuple = queue.pop(0)
-        # print(tuple)
-        print("handshake to", tuple)
-        serv.three_way_handshake(tuple)
-        print("Sending file to", tuple)
-        serv.send_file(tuple[0],tuple[1])
+        processes = []
+        # tuple = queue.pop(0)
+        # tuple2 = queue.pop(0)
+        # process1 = Process(target=serv.three_way_handshake, args=(tuple,))
+        # process2 = Process(target=serv.three_way_handshake, args=(tuple2,))
 
-        if(queue == []):
-            print("finish")
-            break
-        print("Next send file")
+        threads = []
+
+        # # for host, port in hosts:
+        for i in queue:
+            # thread = threading.Thread(target=serv.three_way_handshake, args=(i,))
+            thread = threading.Thread(target=serv.send_file, args=(i[0], i[1]))
+            threads.append(thread)
+            thread.start()
+            print("send file to", i)
+
+        # thread2 = threading.Thread(target=serv.send_file, args=(tuple2[0], tuple2[1]))
+        
+        
+        # print("send file to", tuple)
+        # threads.append(thread)
+        # thread.start()
+        # threads.append(thread2)
+        # print("send file to", tuple2)
+        # thread2.start()
+
+        for thread in threads:
+            thread.join()
+
+        # process3 = Process(target=serv.send_file, args=(tuple[0],tuple[1],))
+        # process4 = Process(target=serv.send_file, args=(tuple2[0],tuple2[1],))
+        # processes.append(process1)
+        # print("handshake to", tuple)
+        # process1.start()
+
+        # processes.append(process2)
+        # print("handshake to", tuple2)
+        # process2.start()
+
+        
+
+        # process1.join()
+        # process2.join()
+
+        # process3.start()
+        # processes.append(process3)
+
+        # process4.start()
+        # processes.append(process4)
+
+        # for i in processes:
+        #     i.join()
+
+        # process3.join()
+        # process4.join()
+
+        
+        # process1 = Process(target=serv.send_file, args=(tuple[0],tuple[1],))
+        # process2 = Process(target=serv.send_file, args=(tuple2[0],tuple2[1],))
+        # # processes.append(process1)
+        # print("send file to", tuple)
+        # process1.start()
+        # print("send file to", tuple2)
+        # # processes.append(process2)
+        # process2.start()
+
+        # process1.join()
+        # process2.join()
+
+        # print(tuple)
+        
+        # serv.three_way_handshake(tuple)
+        # print("Sending file to", tuple)
+        # serv.send_file(tuple[0],tuple[1])
+
+        # if(queue == []):
+        print("finish")
+        break
+        # print("Next send file")
         
     # print(queue)
     # serv.three_way_handshake()
